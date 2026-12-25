@@ -193,7 +193,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .cms-field input, .cms-field textarea, .cms-field select { width: 100%; border: 1px solid var(--cms-border-strong); border-radius: var(--cms-radius-sm); background: #fff; color: var(--cms-text-primary); padding: 12px 13px; font-size: 13px; resize: vertical; transition: border-color var(--cms-ease), box-shadow var(--cms-ease); }
 .cms-field input, .cms-field select { height: 46px; }
 .cms-field textarea { min-height: 96px; line-height: 1.6; }
-.cms-field input::placeholder, .cms-field textarea::placeholder { color: #9aa6b7; }
+.cms-field input::placeholder, .cms-field textarea::placeholder { color: #9aa6b7; -webkit-text-fill-color: currentColor; }
 .cms-field input:hover, .cms-field textarea:hover, .cms-field select:hover { border-color: #aabbd2; }
 .cms-field input:focus, .cms-field textarea:focus, .cms-field select:focus { border-color: var(--cms-accent); box-shadow: 0 0 0 3px rgba(37,99,235,.13); }
 .cms-checkboxes { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 22px; border-top: 1px solid var(--cms-border); padding-top: 20px; }
