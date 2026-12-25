@@ -297,18 +297,18 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
           <section className="cms-editor-panel cms-case-detail-editor">
             <header><div><h2>Case Study Detail</h2><p>Controls the public detail page for this project.</p></div><span>03</span></header>
             <div className="cms-form-grid">
-              <label className="cms-field cms-field--wide">Hero Eyebrow<input value={caseStudy.eyebrow} onChange={(event) => setCaseField("eyebrow", event.target.value)} /></label>
+              <label className="cms-field cms-field--wide">Hero Eyebrow<input value={caseStudy.eyebrow} onChange={(event) => setCaseField("eyebrow", event.target.value)} placeholder="INSURTECH / PRODUCT DESIGN" /></label>
               <label className="cms-field cms-field--wide">Hero Lead<textarea value={caseStudy.lede} onChange={(event) => setCaseField("lede", event.target.value)} rows={4} /></label>
               <label className="cms-field cms-field--wide">Hero Visual URL<input value={caseStudy.heroVisualUrl} onChange={(event) => setCaseField("heroVisualUrl", event.target.value)} /></label>
               <label className="cms-upload-field">Hero Visual Upload<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage("hero", file); }} /><span><ImagePlus size={15} />{uploading === "hero" ? "Uploading" : "Upload hero image"}</span></label>
               <label className="cms-field cms-field--wide">Hero Visual Alt<input value={caseStudy.heroVisualAlt} onChange={(event) => setCaseField("heroVisualAlt", event.target.value)} /></label>
-              <label className="cms-field cms-field--wide">Summary Heading<textarea value={caseStudy.summaryHeading} onChange={(event) => setCaseField("summaryHeading", event.target.value)} rows={3} /></label>
+              <label className="cms-field cms-field--wide">Summary Heading<textarea value={caseStudy.summaryHeading} onChange={(event) => setCaseField("summaryHeading", event.target.value)} placeholder={"A CLOSER VIEW\nOF THE PROJECT."} rows={3} /></label>
               <label className="cms-field cms-field--wide">Summary Intro<textarea value={caseStudy.summaryIntro} onChange={(event) => setCaseField("summaryIntro", event.target.value)} rows={4} /></label>
               <label className="cms-field cms-field--wide">Overview<textarea value={caseStudy.overview} onChange={(event) => setCaseField("overview", event.target.value)} rows={5} /></label>
               <label className="cms-field cms-field--wide">My Contribution<textarea value={caseStudy.contribution} onChange={(event) => setCaseField("contribution", event.target.value)} rows={5} /></label>
               <label className="cms-field cms-field--wide">The Challenge<textarea value={caseStudy.challenge} onChange={(event) => setCaseField("challenge", event.target.value)} rows={5} /></label>
               <label className="cms-field cms-field--wide">Deliverables<input value={caseStudy.deliverables} onChange={(event) => setCaseField("deliverables", event.target.value)} placeholder="MOBILE FLOWS, DESIGN SYSTEM" /></label>
-              <label className="cms-field cms-field--wide">Gallery Heading<textarea value={caseStudy.galleryHeading} onChange={(event) => setCaseField("galleryHeading", event.target.value)} rows={3} /></label>
+              <label className="cms-field cms-field--wide">Gallery Heading<textarea value={caseStudy.galleryHeading} onChange={(event) => setCaseField("galleryHeading", event.target.value)} placeholder={"SELECTED\nINTERFACES."} rows={3} /></label>
               <label className="cms-field cms-field--wide">Gallery Intro<textarea value={caseStudy.galleryIntro} onChange={(event) => setCaseField("galleryIntro", event.target.value)} rows={3} /></label>
             </div>
 
@@ -328,14 +328,14 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
             </div>
 
             <div className="cms-gallery-editor cms-case-feature-editor">
-              <header><strong>Product Feature</strong>{!caseStudy.feature ? <button type="button" onClick={() => setCaseField("feature", { eyebrow: "PRODUCT EXPERIENCE", titleLines: "FINANCIAL\nVISIBILITY.", description: "", platform: "Mobile application", scope: "Financial dashboard / Personal finance", images: [], layout: "media-right" })}><Plus size={14} />Add Feature</button> : <button type="button" onClick={() => setCaseField("feature", null)}><Trash2 size={14} />Remove Feature</button>}</header>
+              <header><strong>Product Feature</strong>{!caseStudy.feature ? <button type="button" onClick={() => setCaseField("feature", { eyebrow: "", titleLines: "", description: "", platform: "", scope: "", images: [], layout: "media-right" })}><Plus size={14} />Add Feature</button> : <button type="button" onClick={() => setCaseField("feature", null)}><Trash2 size={14} />Remove Feature</button>}</header>
               {caseStudy.feature && <div className="cms-form-grid">
-                <label className="cms-field">Eyebrow<input value={caseStudy.feature.eyebrow} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, eyebrow: event.target.value })} /></label>
+                <label className="cms-field">Eyebrow<input value={caseStudy.feature.eyebrow} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, eyebrow: event.target.value })} placeholder="PRODUCT EXPERIENCE" /></label>
                 <label className="cms-field">Layout<select value={caseStudy.feature.layout} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, layout: event.target.value as CaseFeature["layout"] })}><option value="media-right">Media right</option><option value="media-left">Media left</option></select></label>
-                <label className="cms-field cms-field--wide">Heading<textarea value={caseStudy.feature.titleLines} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, titleLines: event.target.value })} rows={2} /></label>
+                <label className="cms-field cms-field--wide">Heading<textarea value={caseStudy.feature.titleLines} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, titleLines: event.target.value })} placeholder={"FINANCIAL\nVISIBILITY."} rows={2} /></label>
                 <label className="cms-field cms-field--wide">Description<textarea value={caseStudy.feature.description} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, description: event.target.value })} rows={4} /></label>
-                <label className="cms-field">Platform<input value={caseStudy.feature.platform} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, platform: event.target.value })} /></label>
-                <label className="cms-field">Scope<input value={caseStudy.feature.scope} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, scope: event.target.value })} /></label>
+                <label className="cms-field">Platform<input value={caseStudy.feature.platform} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, platform: event.target.value })} placeholder="Mobile application" /></label>
+                <label className="cms-field">Scope<input value={caseStudy.feature.scope} onChange={(event) => setCaseField("feature", { ...caseStudy.feature!, scope: event.target.value })} placeholder="Financial dashboard / Personal finance" /></label>
                 <div className="cms-field cms-field--wide cms-feature-images-field">
                   <div className="cms-feature-images-field__header"><span>Images</span><button type="button" onClick={() => setCaseField("feature", { ...caseStudy.feature!, images: [...caseStudy.feature!.images, { url: "", alt: "", raw: {} }] })}><Plus size={14} />Add Image</button></div>
                   {caseStudy.feature.images.map((image, index) => <div className="cms-feature-image-item" key={`${index}-${image.url}`}>
@@ -350,10 +350,10 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
 
             <div className="cms-form-grid">
               <label className="cms-field cms-field--wide">Gallery Note<input value={caseStudy.galleryNote} onChange={(event) => setCaseField("galleryNote", event.target.value)} /></label>
-              <label className="cms-field">Next Label<input value={caseStudy.nextLabel} onChange={(event) => setCaseField("nextLabel", event.target.value)} /></label>
+              <label className="cms-field">Next Label<input value={caseStudy.nextLabel} onChange={(event) => setCaseField("nextLabel", event.target.value)} placeholder="NEXT CASE STUDY" /></label>
               <label className="cms-field cms-field--wide">Next Title<input value={caseStudy.nextTitle} onChange={(event) => setCaseField("nextTitle", event.target.value)} /></label>
               <label className="cms-field cms-field--wide">Next Text<textarea value={caseStudy.nextText} onChange={(event) => setCaseField("nextText", event.target.value)} rows={3} /></label>
-              <label className="cms-field cms-field--wide">Next URL<input value={caseStudy.nextUrl} onChange={(event) => setCaseField("nextUrl", event.target.value)} /></label>
+              <label className="cms-field cms-field--wide">Next URL<input value={caseStudy.nextUrl} onChange={(event) => setCaseField("nextUrl", event.target.value)} placeholder="/case-study/project-slug" /></label>
             </div>
           </section>
 

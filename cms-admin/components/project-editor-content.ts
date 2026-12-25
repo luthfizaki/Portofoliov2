@@ -33,34 +33,12 @@ export type FormState = {
   accessPassword: string;
 };
 
-const defaultCaseStudy: CaseStudyState = {
-  eyebrow: "HEALTHTECH / INSURTECH / PRODUCT DESIGN",
-  lede: "A connected health and insurance ecosystem designed across mobile applications, underwriting journeys, reporting, affiliate operations, and enterprise dashboards.",
-  heroVisualUrl: "/case-studies/seleris/hero-visual.png",
-  heroVisualAlt: "Seleris Care and Seleris Life interface collection",
-  summaryHeading: "A CLOSER VIEW\nOF THE PROJECT.",
-  summaryIntro: "Seleris SuperApp is a connected product ecosystem that combines health assessment, insurance underwriting, reporting, affiliate operations, and enterprise monitoring across mobile and dashboard experiences.",
-  overview: "CARE and LIFE operate within one product family. CARE supports personal and business health experiences, including scanning, family plans, weekly results, recommendations, affiliate packages, commissions, and withdrawals. LIFE supports insurance underwriting through identity verification, structured forms, face and appearance scanning, processing, and assessment results.",
-  contribution: "I worked across product definition and implementation support—turning requirements and backend logic into user flows, information architecture, high-fidelity interfaces, reusable patterns, interactive prototypes, and implementation-ready specifications. I also collaborated with frontend, backend, QA, and stakeholders during refinement and UAT.",
-  challenge: "The main challenge was not only visual design, but translating long and data-heavy workflows into clear steps. Different users needed different levels of information, while product rules, backend states, scanning conditions, failure scenarios, and underwriting outputs still had to remain consistent and understandable.",
-  deliverables: "MOBILE FLOWS, ENTERPRISE DASHBOARD, DESIGN SYSTEM, PROTOTYPE, REPORT UI, UAT SUPPORT",
-  galleryHeading: "SELECTED\nINTERFACES.",
-  galleryIntro: "This section is fully repeatable. Each uploaded item only needs an image, optional caption, and layout type: full width or half width.",
-  galleryNote: "CMS BLOCKS / FULL WIDTH / TWO COLUMN / OPTIONAL CAPTION",
-  gallery: [
-    { number: "01", title: "GUIDED ASSESSMENT JOURNEY", type: "MOBILE APPLICATION", image: "/case-studies/seleris/gallery-assessment.png", className: "is-wide", raw: {} },
-    { number: "02", title: "RESULT EXPERIENCE", type: "DASHBOARD", image: "/case-studies/seleris/gallery-result.png", className: "", raw: {} },
-    { number: "03", title: "BUSINESS OPERATIONS", type: "DASHBOARD", image: "/case-studies/seleris/gallery-business.png", className: "", raw: {} },
-  ],
-  feature: null,
-  nextLabel: "NEXT CASE STUDY",
-  nextTitle: "NOTEIT — AUTOMATIC NOTE-TAKING APP",
-  nextText: "A focused mobile UI project for capturing and organizing important information.",
-  nextUrl: "/#flagship-products",
-};
-
 function block(project: EditableProject | undefined, type: string) {
   return project?.blocks?.find((item) => item.type === type)?.content ?? {};
+}
+
+function hasBlock(project: EditableProject | undefined, type: string) {
+  return project?.blocks?.some((item) => item.type === type) ?? false;
 }
 
 function stringValue(value: unknown, fallback = "") {
@@ -68,7 +46,7 @@ function stringValue(value: unknown, fallback = "") {
 }
 
 function galleryValue(value: unknown) {
-  if (!Array.isArray(value)) return defaultCaseStudy.gallery;
+  if (!Array.isArray(value)) return [];
   return value.map((item, index) => {
     const record = item && typeof item === "object" ? item as Record<string, unknown> : {};
     return {
@@ -117,6 +95,7 @@ export function initialState(project?: EditableProject): FormState {
   };
 }
 
+/** Shows only what is stored for this project. A missing field stays empty, so nothing gets saved that nobody entered. */
 export function initialCaseStudy(project?: EditableProject): CaseStudyState {
   const hero = block(project, "CASE_HERO");
   const legacyHero = block(project, "HERO");
@@ -124,25 +103,25 @@ export function initialCaseStudy(project?: EditableProject): CaseStudyState {
   const gallery = block(project, "CASE_GALLERY");
   const next = block(project, "CASE_NEXT");
   return {
-    eyebrow: stringValue(hero.eyebrow, project?.industry ? project.industry.toUpperCase() : defaultCaseStudy.eyebrow),
-    lede: stringValue(hero.lede, project?.description ?? project?.excerpt ?? defaultCaseStudy.lede),
-    heroVisualUrl: stringValue(hero.heroVisualUrl, stringValue(legacyHero.imageUrl, defaultCaseStudy.heroVisualUrl)),
-    heroVisualAlt: stringValue(hero.heroVisualAlt, stringValue(legacyHero.imageAlt, defaultCaseStudy.heroVisualAlt)),
-    summaryHeading: stringValue(summary.heading, defaultCaseStudy.summaryHeading),
-    summaryIntro: stringValue(summary.intro, defaultCaseStudy.summaryIntro),
-    overview: stringValue(summary.overview, defaultCaseStudy.overview),
-    contribution: stringValue(summary.contribution, defaultCaseStudy.contribution),
-    challenge: stringValue(summary.challenge, defaultCaseStudy.challenge),
-    deliverables: Array.isArray(summary.deliverables) ? summary.deliverables.join(", ") : defaultCaseStudy.deliverables,
-    galleryHeading: stringValue(gallery.heading, defaultCaseStudy.galleryHeading),
-    galleryIntro: stringValue(gallery.intro, defaultCaseStudy.galleryIntro),
-    galleryNote: stringValue(gallery.note, defaultCaseStudy.galleryNote),
+    eyebrow: stringValue(hero.eyebrow),
+    lede: stringValue(hero.lede),
+    heroVisualUrl: stringValue(hero.heroVisualUrl, stringValue(legacyHero.imageUrl)),
+    heroVisualAlt: stringValue(hero.heroVisualAlt, stringValue(legacyHero.imageAlt)),
+    summaryHeading: stringValue(summary.heading),
+    summaryIntro: stringValue(summary.intro),
+    overview: stringValue(summary.overview),
+    contribution: stringValue(summary.contribution),
+    challenge: stringValue(summary.challenge),
+    deliverables: Array.isArray(summary.deliverables) ? summary.deliverables.join(", ") : "",
+    galleryHeading: stringValue(gallery.heading),
+    galleryIntro: stringValue(gallery.intro),
+    galleryNote: stringValue(gallery.note),
     gallery: galleryValue(gallery.items),
-    feature: caseFeatureValue(block(project, "CASE_FEATURE")),
-    nextLabel: stringValue(next.label, defaultCaseStudy.nextLabel),
-    nextTitle: stringValue(next.title, defaultCaseStudy.nextTitle),
-    nextText: stringValue(next.text, defaultCaseStudy.nextText),
-    nextUrl: stringValue(next.url, defaultCaseStudy.nextUrl),
+    feature: hasBlock(project, "CASE_FEATURE") ? caseFeatureValue(block(project, "CASE_FEATURE")) : null,
+    nextLabel: stringValue(next.label),
+    nextTitle: stringValue(next.title),
+    nextText: stringValue(next.text),
+    nextUrl: stringValue(next.url),
   };
 }
 
@@ -179,6 +158,20 @@ function blockPayload(project: EditableProject | undefined, type: string, defaul
   };
 }
 
+/**
+ * A stored field is always sent, so clearing it works. A field that was never stored is
+ * sent only once it has a value; until then the public page keeps using its own fallback.
+ */
+function editedContent(stored: Record<string, unknown>, fields: Record<string, string | unknown[]>) {
+  const content = { ...stored };
+  for (const [key, value] of Object.entries(fields)) {
+    const isStored = Array.isArray(value) ? Array.isArray(stored[key]) : typeof stored[key] === "string";
+    const isFilled = Array.isArray(value) ? value.length > 0 : value.trim() !== "";
+    if (isStored || isFilled) content[key] = value;
+  }
+  return content;
+}
+
 export function blocksPayload(project: EditableProject | undefined, state: CaseStudyState) {
   const deliverables = state.deliverables.split(",").map((item) => item.trim()).filter(Boolean);
   const hero = recordValue(block(project, "CASE_HERO"));
@@ -186,19 +179,18 @@ export function blocksPayload(project: EditableProject | undefined, state: CaseS
   const gallery = recordValue(block(project, "CASE_GALLERY"));
   const next = recordValue(block(project, "CASE_NEXT"));
   const feature = recordValue(block(project, "CASE_FEATURE"));
-  const existingFeature = project?.blocks?.some((item) => item.type === "CASE_FEATURE") ?? false;
   return [
-    blockPayload(project, "CASE_HERO", { title: "Case Study Hero", sortOrder: 0 }, { ...hero, eyebrow: state.eyebrow, lede: state.lede, heroVisualUrl: state.heroVisualUrl, heroVisualAlt: state.heroVisualAlt }),
-    blockPayload(project, "CASE_SUMMARY", { title: "Project Summary", sortOrder: 1 }, { ...summary, heading: state.summaryHeading, intro: state.summaryIntro, overview: state.overview, contribution: state.contribution, challenge: state.challenge, deliverables }),
-    blockPayload(project, "CASE_GALLERY", { title: "UI Gallery", sortOrder: 2 }, { ...gallery, heading: state.galleryHeading, intro: state.galleryIntro, note: state.galleryNote, items: state.gallery.map((item) => preserveUnknownFields(item.raw, { number: item.number, title: item.title, type: item.type, image: item.image, className: item.className })) }),
+    blockPayload(project, "CASE_HERO", { title: "Case Study Hero", sortOrder: 0 }, editedContent(hero, { eyebrow: state.eyebrow, lede: state.lede, heroVisualUrl: state.heroVisualUrl, heroVisualAlt: state.heroVisualAlt })),
+    blockPayload(project, "CASE_SUMMARY", { title: "Project Summary", sortOrder: 1 }, editedContent(summary, { heading: state.summaryHeading, intro: state.summaryIntro, overview: state.overview, contribution: state.contribution, challenge: state.challenge, deliverables })),
+    blockPayload(project, "CASE_GALLERY", { title: "UI Gallery", sortOrder: 2 }, editedContent(gallery, { heading: state.galleryHeading, intro: state.galleryIntro, note: state.galleryNote, items: state.gallery.map((item) => preserveUnknownFields(item.raw, { number: item.number, title: item.title, type: item.type, image: item.image, className: item.className })) })),
     ...(state.feature ? [blockPayload(project, "CASE_FEATURE", { title: "Product Feature", sortOrder: 3 }, {
       ...feature,
       ...state.feature,
       titleLines: state.feature.titleLines.split("\n").map((line) => line.trim()).filter(Boolean),
       images: state.feature.images.map((image) => preserveUnknownFields(image.raw, { url: image.url, alt: image.alt })),
-    })] : existingFeature ? [{ type: "CASE_FEATURE", content: {}, delete: true }] : []),
-    blockPayload(project, "CASE_NEXT", { title: "Next Case Study", sortOrder: state.feature ? 4 : 3 }, { ...next, label: state.nextLabel, title: state.nextTitle, text: state.nextText, url: state.nextUrl }),
-  ];
+    })] : hasBlock(project, "CASE_FEATURE") ? [{ type: "CASE_FEATURE", content: {}, delete: true }] : []),
+    blockPayload(project, "CASE_NEXT", { title: "Next Case Study", sortOrder: state.feature ? 4 : 3 }, editedContent(next, { label: state.nextLabel, title: state.nextTitle, text: state.nextText, url: state.nextUrl })),
+  ].filter((item) => "delete" in item || Object.keys(item.content).length > 0);
 }
 
 /** Request body for creating or updating a project. The API only accepts `blocks` as a plain array. */
