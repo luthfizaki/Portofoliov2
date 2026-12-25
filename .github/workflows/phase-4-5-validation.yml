@@ -49,6 +49,10 @@ jobs:
         working-directory: backend-api
         run: pnpm exec node --import tsx --test "$GITHUB_WORKSPACE/cms-admin/proxy-route.spec.ts"
 
+      - name: Run CMS project editor tests
+        working-directory: backend-api
+        run: pnpm exec node --import tsx --test "$GITHUB_WORKSPACE/cms-admin/components/project-editor-content.spec.ts" "$GITHUB_WORKSPACE/cms-admin/components/project-editor-state.spec.ts"
+
       - name: Build backend
         run: pnpm --filter @portfoliov2/backend-api build
 
