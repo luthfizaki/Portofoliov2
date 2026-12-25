@@ -1,42 +1,7 @@
-import type { ComponentType, ReactNode } from "react";
-import {
-  Bell,
-  BriefcaseBusiness,
-  ContactRound,
-  Eye,
-  FileText,
-  FolderKanban,
-  GalleryHorizontalEnd,
-  Image as ImageIcon,
-  LayoutDashboard,
-  Mail,
-  Menu,
-  Search,
-  Settings,
-  Star,
-  Users,
-} from "lucide-react";
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { Bell, Eye, Search } from "lucide-react";
 import type { SessionUser } from "../lib/api";
-import { LogoutButton } from "./logout-button";
-
-type Icon = ComponentType<{ size?: number; strokeWidth?: number }>;
-
-export const cmsNavigation: Array<{ icon: Icon; label: string; href: string; badge?: string }> = [
-  { icon: LayoutDashboard, label: "Overview", href: "/" },
-  { icon: FolderKanban, label: "Projects", href: "/projects" },
-  { icon: FileText, label: "Pages", href: "/pages" },
-  { icon: BriefcaseBusiness, label: "Experience", href: "/experience" },
-  { icon: Star, label: "Skills", href: "/skills" },
-  { icon: GalleryHorizontalEnd, label: "Testimonials", href: "/testimonials" },
-  { icon: ContactRound, label: "Contact Final", href: "/contact-final" },
-  { icon: ImageIcon, label: "Media", href: "/media" },
-  { icon: Mail, label: "Messages", href: "/messages", badge: "3" },
-  { icon: Menu, label: "Navigation", href: "/navigation" },
-  { icon: Search, label: "SEO", href: "/seo" },
-  { icon: Users, label: "Users", href: "/users" },
-  { icon: Settings, label: "Settings", href: "/settings" },
-];
+import { CmsWorkspaceNavigation } from "./cms-workspace-navigation";
 
 function initials(name: string) {
   return name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "LA";
@@ -63,34 +28,7 @@ export function CmsWorkspace({
 
   return (
     <main className="overview-dashboard cms-workspace">
-      <aside className="overview-sidebar" aria-label="CMS navigation">
-        <Link className="overview-brand" href="/" onClick={(event) => {
-          if (onNavigate && !onNavigate("/")) event.preventDefault();
-        }}>
-          <span className="overview-brand__mark">P</span>
-          <span><strong>Portfolio V2 CMS</strong><small>Manage your portfolio</small></span>
-        </Link>
-        <nav className="overview-nav">
-          {cmsNavigation.map(({ icon: IconComponent, label, href, badge }) => (
-            <Link className={active === label ? "is-active" : ""} href={href} key={label} onClick={(event) => {
-              if (onNavigate && !onNavigate(href)) event.preventDefault();
-            }}>
-              <IconComponent size={18} strokeWidth={1.8} />
-              <span>{label}</span>
-              {badge && <em>{badge}</em>}
-            </Link>
-          ))}
-        </nav>
-        <div className="overview-storage-mini">
-          <div><strong>Storage Used</strong><b>61%</b></div>
-          <span><i /></span>
-          <small>30.6 GB / 50 GB</small>
-          <Link href="/media" onClick={(event) => {
-            if (onNavigate && !onNavigate("/media")) event.preventDefault();
-          }}>Manage Storage</Link>
-        </div>
-        <LogoutButton onNavigate={onNavigate ? () => onNavigate("/login") : undefined} />
-      </aside>
+      <CmsWorkspaceNavigation active={active} onNavigate={onNavigate} />
 
       <section className="overview-main">
         <header className="overview-topbar">

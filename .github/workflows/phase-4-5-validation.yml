@@ -55,5 +55,8 @@ jobs:
       - name: Build CMS
         run: pnpm --filter @portfoliov2/cms-admin build
 
+      - name: Run CMS project route SSR tests
+        run: pnpm --filter @portfoliov2/cms-admin test:ssr
+
       - name: Build portfolio
         run: pnpm build

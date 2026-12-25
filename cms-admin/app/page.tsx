@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { cmsNavigation } from "../components/cms-workspace";
+import { cmsNavigation } from "../components/cms-navigation";
 import { LogoutButton } from "../components/logout-button";
 import { SectionVisibilitySwitch } from "../components/section-visibility-switch";
 import { apiInternalUrl, type SessionUser } from "../lib/api";
