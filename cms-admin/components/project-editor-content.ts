@@ -187,7 +187,7 @@ export function blocksPayload(project: EditableProject | undefined, state: CaseS
   const next = recordValue(block(project, "CASE_NEXT"));
   const feature = recordValue(block(project, "CASE_FEATURE"));
   const existingFeature = project?.blocks?.some((item) => item.type === "CASE_FEATURE") ?? false;
-  const blocks = [
+  return [
     blockPayload(project, "CASE_HERO", { title: "Case Study Hero", sortOrder: 0 }, { ...hero, eyebrow: state.eyebrow, lede: state.lede, heroVisualUrl: state.heroVisualUrl, heroVisualAlt: state.heroVisualAlt }),
     blockPayload(project, "CASE_SUMMARY", { title: "Project Summary", sortOrder: 1 }, { ...summary, heading: state.summaryHeading, intro: state.summaryIntro, overview: state.overview, contribution: state.contribution, challenge: state.challenge, deliverables }),
     blockPayload(project, "CASE_GALLERY", { title: "UI Gallery", sortOrder: 2 }, { ...gallery, heading: state.galleryHeading, intro: state.galleryIntro, note: state.galleryNote, items: state.gallery.map((item) => preserveUnknownFields(item.raw, { number: item.number, title: item.title, type: item.type, image: item.image, className: item.className })) }),
@@ -199,7 +199,13 @@ export function blocksPayload(project: EditableProject | undefined, state: CaseS
     })] : existingFeature ? [{ type: "CASE_FEATURE", content: {}, delete: true }] : []),
     blockPayload(project, "CASE_NEXT", { title: "Next Case Study", sortOrder: state.feature ? 4 : 3 }, { ...next, label: state.nextLabel, title: state.nextTitle, text: state.nextText, url: state.nextUrl }),
   ];
+}
+
+/** Request body for creating or updating a project. The API only accepts `blocks` as a plain array. */
+export function savePayload(project: EditableProject | undefined, form: FormState, caseStudy: CaseStudyState) {
   return {
-    blocks,
+    ...asPayload(form),
+    blocks: blocksPayload(project, caseStudy),
+    ...(project?.updatedAt ? { expectedUpdatedAt: project.updatedAt } : {}),
   };
 }

@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import type { SessionUser } from "../lib/api";
 import { apiUrl } from "../lib/api";
 import { CmsWorkspace } from "./cms-workspace";
-import { asPayload, blocksPayload, initialCaseStudy, initialState, type CaseFeature, type CaseFeatureImage, type CaseStudyState, type EditableProject, type FormState, type GalleryItem } from "./project-editor-content";
+import { asPayload, blocksPayload, initialCaseStudy, initialState, savePayload, type CaseFeature, type CaseFeatureImage, type CaseStudyState, type EditableProject, type FormState, type GalleryItem } from "./project-editor-content";
 import { draftJson, editorSnapshot, isConfirmedProjectStatus, isEditorActionDisabled, isEditorDirty, mergeConfirmedProjectStatus, shouldApplyServerResponse, shouldProtectNavigation, type EditorRequestState } from "./project-editor-state";
 
 export type { EditableProject } from "./project-editor-content";
@@ -32,8 +32,8 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
   const [copyingDraft, setCopyingDraft] = useState(false);
   const [createdProjectId, setCreatedProjectId] = useState("");
   const draftRevision = useRef(0);
-  const [savedSnapshot, setSavedSnapshot] = useState(() => editorSnapshot(asPayload(initialState(project)), blocksPayload(project, initialCaseStudy(project)).blocks));
-  const currentSnapshot = editorSnapshot(asPayload(form), blocksPayload(savedProject, caseStudy).blocks);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => editorSnapshot(asPayload(initialState(project)), blocksPayload(project, initialCaseStudy(project))));
+  const currentSnapshot = editorSnapshot(asPayload(form), blocksPayload(savedProject, caseStudy));
   const isDirty = isEditorDirty(savedSnapshot, currentSnapshot);
   const requestState: EditorRequestState = { dirty: isDirty, saving, publishing, loadingLatest };
 
@@ -58,7 +58,7 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
     setSavedProject(nextProject);
     setForm(nextForm);
     setCaseStudy(nextCaseStudy);
-    setSavedSnapshot(editorSnapshot(asPayload(nextForm), blocksPayload(nextProject, nextCaseStudy).blocks));
+    setSavedSnapshot(editorSnapshot(asPayload(nextForm), blocksPayload(nextProject, nextCaseStudy)));
     setCreatedProjectId("");
   }
 
@@ -66,7 +66,7 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
     const nextForm = initialState(nextProject);
     const nextCaseStudy = initialCaseStudy(nextProject);
     setSavedProject(nextProject);
-    setSavedSnapshot(editorSnapshot(asPayload(nextForm), blocksPayload(nextProject, nextCaseStudy).blocks));
+    setSavedSnapshot(editorSnapshot(asPayload(nextForm), blocksPayload(nextProject, nextCaseStudy)));
   }
 
   function setField<K extends keyof FormState>(field: K, value: FormState[K]) {
@@ -123,7 +123,7 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
   async function copyDraft() {
     setCopyingDraft(true);
     try {
-      await navigator.clipboard.writeText(draftJson(asPayload(form, false), blocksPayload(savedProject, caseStudy).blocks));
+      await navigator.clipboard.writeText(draftJson(asPayload(form, false), blocksPayload(savedProject, caseStudy)));
       setNotice("Local draft JSON copied to the clipboard.");
     } catch {
       setError("Could not copy the draft JSON. Your local draft is still preserved; use Download draft JSON instead.");
@@ -133,7 +133,7 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
   }
 
   function downloadDraft() {
-    const blob = new Blob([draftJson(asPayload(form, false), blocksPayload(savedProject, caseStudy).blocks)], { type: "application/json" });
+    const blob = new Blob([draftJson(asPayload(form, false), blocksPayload(savedProject, caseStudy))], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -180,7 +180,7 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
     try {
       const response = await fetch(`${apiUrl}/api/v1/admin/projects${projectAtRequest ? `/${projectAtRequest.id}` : ""}`, {
         method: projectAtRequest ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
-        body: JSON.stringify({ ...asPayload(form), blocks: blocksPayload(projectAtRequest, caseStudy), ...(projectAtRequest?.updatedAt ? { expectedUpdatedAt: projectAtRequest.updatedAt } : {}) }),
+        body: JSON.stringify(savePayload(projectAtRequest, form, caseStudy)),
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.success) {
@@ -244,7 +244,7 @@ export function ProjectEditor({ project, user }: { project?: EditableProject; us
       const nextForm = { ...form, status: nextProject.status };
       setSavedProject(nextProject);
       setForm(nextForm);
-      setSavedSnapshot(editorSnapshot(asPayload(nextForm), blocksPayload(nextProject, caseStudy).blocks));
+      setSavedSnapshot(editorSnapshot(asPayload(nextForm), blocksPayload(nextProject, caseStudy)));
       setStale(false);
       setNotice(action === "publish" ? "Project published." : "Project moved to draft."); router.refresh();
     } catch { setError("CMS API is unavailable."); } finally { setPublishing(false); }
